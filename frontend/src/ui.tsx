@@ -33,13 +33,12 @@ export function Brand({ color = C.ink }: { color?: string }) {
   );
 }
 
-function BottomNav() {
+function BottomNav({ menuOpen, setMenuOpen }: { menuOpen: boolean; setMenuOpen: (open: boolean) => void }) {
   const { user, logout } = useAuth();
   const path = usePathname();
   const { width: viewportWidth } = useWindowDimensions();
   const desktopWeb = Platform.OS === 'web' && viewportWidth >= 768;
   const links = LINKS.filter((l) => !l.officer || user?.role === 'officer');
-  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <>
       <View style={s.mobileNav}>
@@ -52,10 +51,6 @@ function BottomNav() {
             </Pressable>
           );
         })}
-        <Pressable accessibilityRole="button" accessibilityLabel="Open menu" style={s.mobileNavItem} onPress={() => setMenuOpen(true)}>
-          <Menu size={20} color={menuOpen ? C.brand : C.muted} />
-          <Text style={s.mobileNavText}>Menu</Text>
-        </Pressable>
       </View>
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
         <View style={s.menuOverlay}>
@@ -89,6 +84,7 @@ function BottomNav() {
 // Every logged-in page uses the shared top bar and bottom navigation.
 export function Screen({ children, officerOnly }: { children: ReactNode; officerOnly?: boolean }) {
   const { user, checking } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
   if (checking) return <View style={s.center}><Text style={s.muted}>Loading PunoWatch…</Text></View>;
   if (!user) return <Redirect href="/" />;
   if (officerOnly && user.role !== 'officer') return <Redirect href={'/Pages/PlantingActivities' as Href} />;
@@ -100,12 +96,15 @@ export function Screen({ children, officerOnly }: { children: ReactNode; officer
           <Brand />
           <View style={s.appbarActions}>
             <Text style={s.appbarHint}>{user?.role === 'officer' ? 'Environment Officer' : 'Volunteer'}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Open menu" style={s.topMenuButton} onPress={() => setMenuOpen(true)}>
+              <Menu size={20} color={menuOpen ? C.brand : C.muted} />
+            </Pressable>
           </View>
         </View>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">{children}</ScrollView>
         </KeyboardAvoidingView>
-        <BottomNav />
+        <BottomNav menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
       </SafeAreaView>
     </View>
   );
@@ -310,6 +309,7 @@ export const s = StyleSheet.create({
   appbar: { width: '100%', maxWidth: 1040, minHeight: 58, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 18, backgroundColor: C.surface, borderBottomWidth: 1, borderColor: C.line },
   appbarActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   appbarHint: { color: C.muted, fontSize: 12, fontWeight: '600' },
+  topMenuButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   mobileNav: { width: '100%', maxWidth: 1040, minHeight: 66, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: C.surface, borderTopWidth: 1, borderColor: C.line, paddingHorizontal: 2, paddingTop: 5 },
   mobileNavItem: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 52, paddingHorizontal: 1 },
   mobileNavText: { color: C.muted, fontSize: 9, fontWeight: '600' },
