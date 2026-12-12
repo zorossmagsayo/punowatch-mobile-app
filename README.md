@@ -8,11 +8,11 @@ Install [Git](https://git-scm.com/), [XAMPP](https://www.apachefriends.org/), an
 
 ### 2. Clone the project
 
-Open PowerShell and run these commands. Replace `<repository-url>` with the project's Git URL:
+Open PowerShell and run these commands:
 
 ```powershell
 cd C:\xampp\htdocs
-git clone <repository-url> punowatch-mobile-app
+git clone https://github.com/zorossmagsayo/punowatch-mobile-app.git
 cd punowatch-mobile-app
 ```
 
