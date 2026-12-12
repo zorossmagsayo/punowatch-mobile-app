@@ -93,11 +93,11 @@ function Content() {
   }
 
   function remove(c: any) {
-    confirmDelete('Delete this visit?', async () => {
+    confirmDelete('Archive this visit? You can restore it from History.', async () => {
       try {
         setError(''); setNote(null);
         await api.del(`monitoring_visits.php?id=${c.id}`);
-        setNote({ type: 'delete', message: `Visit for ${c.species_name} deleted.` });
+        setNote({ type: 'delete', message: `Visit for ${c.species_name} archived.` });
         load();
       } catch (e: any) { setError(e.message); }
     });

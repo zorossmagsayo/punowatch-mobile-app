@@ -58,11 +58,11 @@ function Content() {
   }
 
   function remove(x: any) {
-    confirmDelete(`Delete "${x.name}"? Its plantings and visits will be deleted too.`, async () => {
+    confirmDelete(`Archive "${x.name}"? You can restore it from History.`, async () => {
       try {
         setError(''); setNote(null);
         await api.del(`sites.php?id=${x.id}`);
-        setNote({ type: 'delete', message: `Site "${x.name}" deleted.` });
+        setNote({ type: 'delete', message: `Site "${x.name}" archived.` });
         load();
       } catch (e: any) { setError(e.message); }
     });

@@ -57,11 +57,11 @@ function Content() {
   }
 
   function remove(x: any) {
-    confirmDelete(`Delete "${x.common_name}"?`, async () => {
+    confirmDelete(`Archive "${x.common_name}"? You can restore it from History.`, async () => {
       try {
         setError(''); setNote(null);
         await api.del(`species.php?id=${x.id}`);
-        setNote({ type: 'delete', message: `Species "${x.common_name}" deleted.` });
+        setNote({ type: 'delete', message: `Species "${x.common_name}" archived.` });
         load();
       } catch (e: any) { setError(e.message); }
     });

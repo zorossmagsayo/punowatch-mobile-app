@@ -1,13 +1,13 @@
 import { ReactNode, useState } from 'react';
 import {
   Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet,
-  Text, TextInput, TextInputProps, View,
+  Text, TextInput, TextInputProps, useWindowDimensions, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Href, Redirect, router, usePathname } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import {
-  CalendarCheck, Camera, CircleCheck, LayoutDashboard, Leaf, LogOut, MapPin, Minus,
+  ArrowLeft, CalendarCheck, Camera, ChevronRight, CircleCheck, History as HistoryIcon, LayoutDashboard, Leaf, LogOut, MapPin, Menu, Minus,
   OctagonAlert, Sprout, Trash2, TreeDeciduous, TriangleAlert, Trophy, X,
 } from 'lucide-react-native';
 import { photoUrl, uploadPhoto } from './api';
@@ -20,7 +20,6 @@ const LINKS = [
   { to: '/Pages/Species', label: 'Species', icon: Leaf, officer: true },
   { to: '/Pages/PlantingActivities', label: 'Plantings', icon: Sprout, officer: false },
   { to: '/Pages/MonitoringVisits', label: 'Visits', icon: CalendarCheck, officer: false },
-  { to: '/Pages/SurvivalRanking', label: 'Survival Ranking', icon: Trophy, officer: true },
 ];
 
 export const go = (to: string) => router.replace(to as Href);
@@ -35,27 +34,61 @@ export function Brand({ color = C.ink }: { color?: string }) {
 }
 
 function BottomNav() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const path = usePathname();
+  const { width: viewportWidth } = useWindowDimensions();
+  const desktopWeb = Platform.OS === 'web' && viewportWidth >= 768;
   const links = LINKS.filter((l) => !l.officer || user?.role === 'officer');
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <View style={s.mobileNav}>
-      {links.map(({ to, label, icon: Icon }) => {
-        const active = path === to;
-        return (
-          <Pressable key={to} accessibilityRole="button" accessibilityState={{ selected: active }} style={s.mobileNavItem} onPress={() => go(to)}>
-            <Icon size={20} color={active ? C.brand : C.muted} />
-            <Text numberOfLines={1} style={[s.mobileNavText, active && { color: C.brand, fontWeight: '700' }]}>{label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <>
+      <View style={s.mobileNav}>
+        {links.map(({ to, label, icon: Icon }) => {
+          const active = path === to;
+          return (
+            <Pressable key={to} accessibilityRole="button" accessibilityState={{ selected: active }} style={s.mobileNavItem} onPress={() => go(to)}>
+              <Icon size={20} color={active ? C.brand : C.muted} />
+              <Text numberOfLines={1} style={[s.mobileNavText, active && { color: C.brand, fontWeight: '700' }]}>{label}</Text>
+            </Pressable>
+          );
+        })}
+        <Pressable accessibilityRole="button" accessibilityLabel="Open menu" style={s.mobileNavItem} onPress={() => setMenuOpen(true)}>
+          <Menu size={20} color={menuOpen ? C.brand : C.muted} />
+          <Text style={s.mobileNavText}>Menu</Text>
+        </Pressable>
+      </View>
+      <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
+        <View style={s.menuOverlay}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close menu" style={StyleSheet.absoluteFillObject} onPress={() => setMenuOpen(false)} />
+          <View style={[s.menuDrawerRail, desktopWeb && s.menuDrawerRailWeb]}>
+          <SafeAreaView style={s.menuDrawer} edges={['top', 'bottom']}>
+            <View style={s.menuHeader}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Back" style={s.menuBack} onPress={() => setMenuOpen(false)}><ArrowLeft size={20} color={C.ink} /></Pressable>
+              <Text style={s.menuTitle}>Menu</Text>
+            </View>
+            {user?.role === 'officer' && <Pressable style={s.menuOption} onPress={() => { setMenuOpen(false); go('/Pages/SurvivalRanking'); }}>
+              <View style={s.menuIcon}><Trophy size={18} color={C.brand} /></View><Text style={s.menuText}>Survival Ranking</Text><ChevronRight size={18} color={C.muted} />
+            </Pressable>}
+            <Pressable style={s.menuOption} onPress={() => { setMenuOpen(false); go('/Pages/History'); }}>
+              <View style={s.menuIcon}><HistoryIcon size={18} color={C.brand} /></View><Text style={s.menuText}>History</Text><ChevronRight size={18} color={C.muted} />
+            </Pressable>
+            <View style={s.drawerBottom}>
+              <View style={s.menuDivider} />
+              <Pressable style={s.menuOption} onPress={async () => { setMenuOpen(false); await logout(); go('/'); }}>
+                <View style={s.menuLogoutIcon}><LogOut size={18} color={C.danger} /></View><Text style={s.menuLogout}>Log out</Text><ChevronRight size={18} color={C.muted} />
+              </Pressable>
+            </View>
+          </SafeAreaView>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 }
 
 // Every logged-in page uses the shared top bar and bottom navigation.
 export function Screen({ children, officerOnly }: { children: ReactNode; officerOnly?: boolean }) {
-  const { user, checking, logout } = useAuth();
+  const { user, checking } = useAuth();
   if (checking) return <View style={s.center}><Text style={s.muted}>Loading PunoWatch…</Text></View>;
   if (!user) return <Redirect href="/" />;
   if (officerOnly && user.role !== 'officer') return <Redirect href={'/Pages/PlantingActivities' as Href} />;
@@ -67,10 +100,6 @@ export function Screen({ children, officerOnly }: { children: ReactNode; officer
           <Brand />
           <View style={s.appbarActions}>
             <Text style={s.appbarHint}>{user?.role === 'officer' ? 'Environment Officer' : 'Volunteer'}</Text>
-            <Pressable accessibilityRole="button" style={s.logoutButton} onPress={async () => { await logout(); go('/'); }}>
-              <LogOut size={16} color={C.danger} />
-              <Text style={s.logoutText}>Log out</Text>
-            </Pressable>
           </View>
         </View>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -209,10 +238,12 @@ export function Notification({ note, onDismiss }: { note: Note; onDismiss: () =>
   );
 }
 
-export function confirmDelete(message: string, run: () => void) {
+// Deleting only archives a record; the officer can restore it from History.
+export function confirmAction(message: string, label: string, run: () => void, destructive = true) {
   if (Platform.OS === 'web') { if (window.confirm(message)) run(); return; }
-  Alert.alert('Confirm', message, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: run }]);
+  Alert.alert('Confirm', message, [{ text: 'Cancel', style: 'cancel' }, { text: label, style: destructive ? 'destructive' : 'default', onPress: run }]);
 }
+export const confirmDelete = (message: string, run: () => void) => confirmAction(message, 'Archive', run);
 
 export function PhotoField({ value, onChange, onBusy }: { value: string; onChange: (v: string) => void; onBusy: (b: boolean) => void }) {
   const [busy, setBusy] = useState(false);
@@ -277,10 +308,8 @@ export const s = StyleSheet.create({
   wrap: { width: '100%', maxWidth: 1040, alignSelf: 'center', paddingHorizontal: 18, paddingTop: 18, paddingBottom: 30, gap: 14 },
   logo: { width: 34, height: 34, borderRadius: 10, backgroundColor: C.brand, alignItems: 'center', justifyContent: 'center' },
   appbar: { width: '100%', maxWidth: 1040, minHeight: 58, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 18, backgroundColor: C.surface, borderBottomWidth: 1, borderColor: C.line },
-  appbarActions: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  appbarActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   appbarHint: { color: C.muted, fontSize: 12, fontWeight: '600' },
-  logoutButton: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, borderRadius: 11, backgroundColor: C.dangerBg },
-  logoutText: { color: C.danger, fontSize: 12, fontWeight: '700' },
   mobileNav: { width: '100%', maxWidth: 1040, minHeight: 66, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: C.surface, borderTopWidth: 1, borderColor: C.line, paddingHorizontal: 2, paddingTop: 5 },
   mobileNavItem: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 52, paddingHorizontal: 1 },
   mobileNavText: { color: C.muted, fontSize: 9, fontWeight: '600' },
@@ -303,6 +332,20 @@ export const s = StyleSheet.create({
   error: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 8, borderWidth: 1, borderColor: C.dangerLine, backgroundColor: C.dangerBg },
   overlay: { flex: 1, backgroundColor: '#051a1480', justifyContent: 'center', alignItems: 'center', padding: 20 },
   sheet: { width: '100%', maxWidth: 440, alignSelf: 'center', backgroundColor: C.surface, borderRadius: 20, padding: 17, gap: 12 },
+  menuOverlay: { flex: 1, backgroundColor: '#051a1480', alignItems: 'center' },
+  menuDrawerRail: { width: '100%', height: '100%', flexDirection: 'row', justifyContent: 'flex-end' },
+  menuDrawerRailWeb: { maxWidth: 1040, paddingRight: 18 },
+  menuDrawer: { width: '78%', maxWidth: 320, height: '100%', backgroundColor: C.surface, paddingHorizontal: 16, paddingTop: 12, borderLeftWidth: 1, borderColor: C.line, shadowColor: '#10251a', shadowOffset: { width: -8, height: 0 }, shadowOpacity: 0.12, shadowRadius: 16, elevation: 8 },
+  menuHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 14, paddingBottom: 14, borderBottomWidth: 1, borderColor: C.line },
+  menuBack: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  menuTitle: { color: C.ink, fontSize: 18, fontWeight: '700' },
+  menuOption: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, borderRadius: 14 },
+  menuIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: C.brand50, alignItems: 'center', justifyContent: 'center' },
+  menuText: { flex: 1, color: C.ink, fontSize: 15, fontWeight: '600' },
+  drawerBottom: { marginTop: 'auto' },
+  menuDivider: { height: 1, backgroundColor: C.line, marginVertical: 8, marginHorizontal: 8 },
+  menuLogoutIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: C.dangerBg, alignItems: 'center', justifyContent: 'center' },
+  menuLogout: { flex: 1, color: C.danger, fontSize: 15, fontWeight: '600' },
   option: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 13, borderRadius: 10 },
   photoPick: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: C.line, backgroundColor: C.surface },
   thumb: { width: 64, height: 64, borderRadius: 12, borderWidth: 1, borderColor: C.line },

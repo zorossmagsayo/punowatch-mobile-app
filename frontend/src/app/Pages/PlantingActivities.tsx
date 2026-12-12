@@ -96,11 +96,11 @@ function Content() {
   }
 
   function remove(b: any) {
-    confirmDelete(`Delete this planting of ${b.species_name} at ${b.site_name}? Its visits will be deleted too.`, async () => {
+    confirmDelete(`Archive this planting of ${b.species_name} at ${b.site_name}? You can restore it from History.`, async () => {
       try {
         setError(''); setNote(null);
         await api.del(`planting_activities.php?id=${b.id}`);
-        setNote({ type: 'delete', message: `Planting at ${b.site_name} deleted.` });
+        setNote({ type: 'delete', message: `Planting at ${b.site_name} archived.` });
         load();
       } catch (e: any) { setError(e.message); }
     });
