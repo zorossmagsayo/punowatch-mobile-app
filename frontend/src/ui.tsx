@@ -54,7 +54,7 @@ function BottomNav({ menuOpen, setMenuOpen }: { menuOpen: boolean; setMenuOpen: 
       </View>
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
         <View style={s.menuOverlay}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close menu" style={StyleSheet.absoluteFillObject} onPress={() => setMenuOpen(false)} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Close menu" style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} />
           <View style={[s.menuDrawerRail, desktopWeb && s.menuDrawerRailWeb]}>
           <SafeAreaView style={s.menuDrawer} edges={['top', 'bottom']}>
             <View style={s.menuHeader}>

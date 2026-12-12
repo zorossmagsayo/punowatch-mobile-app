@@ -3,7 +3,7 @@ import { fetch as expoFetch } from 'expo/fetch';
 import { File } from 'expo-file-system';
 
 const BASE = Platform.OS === 'web'
-  ? 'http://localhost/punowatch-app/api'
+  ? 'http://localhost/punowatch-mobile-app/api'
   : process.env.EXPO_PUBLIC_API_URL;
 
 async function read(res: { ok: boolean; status: number; json: () => Promise<any> }) {
