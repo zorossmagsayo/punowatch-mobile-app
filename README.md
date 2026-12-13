@@ -1,62 +1,60 @@
-# PunoWatch
+# PunoWatch Setup
 
-## Start the project with XAMPP
+PHP API + MySQL, with an Expo app for web and phone.
 
-### 1. Install the tools
+## 1. Clone
 
-Install [Git](https://git-scm.com/), [XAMPP](https://www.apachefriends.org/), and [Node.js](https://nodejs.org/).
-
-### 2. Clone the project
-
-Open PowerShell and run these commands:
-
-```powershell
+```
 cd C:\xampp\htdocs
 git clone https://github.com/zorossmagsayo/punowatch-mobile-app.git
-cd punowatch-mobile-app
 ```
 
-### 3. Start XAMPP
+Open the XAMPP Control Panel and click **Start** for **Apache** and **MySQL**.
 
-Open the XAMPP Control Panel and start **Apache** and **MySQL**.
+## 2. Database
 
-### 4. Set up the database
-
-1. Open [phpMyAdmin](http://localhost/phpmyadmin).
+1. Open http://localhost/phpmyadmin
 2. Create a database named `it304_local`.
-3. Select it, click **Import**, choose `database.sql` from the project folder, and click **Go**.
+3. Select it, open the **Import** tab, choose `database.sql` and click **Import**.
+   * Warning: this script deletes and recreates the app's tables.
 
-### 5. Set up the API
+## 3. Config
 
-In PowerShell, from the project folder, run:
+Copy `api/config.local.example.php` to `api/config.local.php`, then edit it:
 
-```powershell
-Copy-Item api\config.local.example.php api\config.local.php
+```
+<?php
+return [
+    'db_host' => '127.0.0.1',
+    'db_name' => 'it304_local',
+    'db_user' => 'root',
+    'db_pass' => '',   // XAMPP default is empty
+];
 ```
 
-The example settings work with the default XAMPP MySQL login. Check the connection at [http://localhost/punowatch-mobile-app/api/health.php](http://localhost/punowatch-mobile-app/api/health.php). It should show `"db":"ok"`.
+Test it: http://localhost/punowatch-mobile-app/api/health.php
 
-### 6. Start the app
+## 4. IP Address
 
-```powershell
-cd frontend
-npm install
-npm start
+Run `ipconfig` in Command Prompt and copy your Wi-Fi IPv4 Address.
+
+1. Create or edit `frontend/.env`:
+
 ```
-
-Press **w** to open the app in your browser.
-
-To use Expo Go on a phone, set `EXPO_PUBLIC_API_URL` in `frontend\.env` to your computer's IPv4 address:
-
-```env
 EXPO_PUBLIC_API_URL=http://YOUR-IP/punowatch-mobile-app/api
 ```
 
-Keep your phone and computer on the same Wi-Fi, then restart Expo.
+2. `api/_db.php`: find `192\.168\.100\.6` and replace it with your IP. Keep the `\` before each dot.
 
-## Demo logins
+## 5. Run
 
-| Role | Username | Password |
-| --- | --- | --- |
-| Environment Officer | `officer1` | `officer@123` |
-| Volunteer | `volunteer1` | `volunteer@123` |
+In a terminal:
+
+```
+cd C:\xampp\htdocs\punowatch-mobile-app\frontend
+npm install
+npx expo start -c
+```
+
+* Web: press `w`, or open http://localhost:8081
+* Phone: connect to the same Wi-Fi as the PC and scan the QR code with Expo Go (on iPhone, use the Camera app)
