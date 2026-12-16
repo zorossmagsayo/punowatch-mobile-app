@@ -15,11 +15,11 @@ import { useAuth } from './auth';
 import { C, getStatus, serif, Tone, TONES } from './theme';
 
 const LINKS = [
-  { to: '/Pages/Dashboard', label: 'Dashboard', icon: LayoutDashboard, officer: true },
-  { to: '/Pages/Sites', label: 'Sites', icon: MapPin, officer: true },
-  { to: '/Pages/Species', label: 'Species', icon: Leaf, officer: true },
-  { to: '/Pages/PlantingActivities', label: 'Plantings', icon: Sprout, officer: false },
-  { to: '/Pages/MonitoringVisits', label: 'Visits', icon: CalendarCheck, officer: false },
+  { to: '/Dashboard', label: 'Dashboard', icon: LayoutDashboard, officer: true },
+  { to: '/Sites', label: 'Sites', icon: MapPin, officer: true },
+  { to: '/Species', label: 'Species', icon: Leaf, officer: true },
+  { to: '/PlantingActivities', label: 'Plantings', icon: Sprout, officer: false },
+  { to: '/MonitoringVisits', label: 'Visits', icon: CalendarCheck, officer: false },
 ];
 
 export const go = (to: string) => router.replace(to as Href);
@@ -59,12 +59,12 @@ function BottomNav({ menuOpen, setMenuOpen }: { menuOpen: boolean; setMenuOpen: 
           <SafeAreaView style={s.menuDrawer} edges={['top', 'bottom']}>
             <View style={s.menuHeader}>
               <Pressable accessibilityRole="button" accessibilityLabel="Back" style={s.menuBack} onPress={() => setMenuOpen(false)}><ArrowLeft size={20} color={C.ink} /></Pressable>
-              <Text style={s.menuTitle}>Menu</Text>
+              <Text style={s.menuTitle}>More</Text>
             </View>
-            {user?.role === 'officer' && <Pressable style={s.menuOption} onPress={() => { setMenuOpen(false); go('/Pages/SurvivalRanking'); }}>
+            {user?.role === 'officer' && <Pressable style={s.menuOption} onPress={() => { setMenuOpen(false); go('/SurvivalRanking'); }}>
               <View style={s.menuIcon}><Trophy size={18} color={C.brand} /></View><Text style={s.menuText}>Survival Ranking</Text><ChevronRight size={18} color={C.muted} />
             </Pressable>}
-            <Pressable style={s.menuOption} onPress={() => { setMenuOpen(false); go('/Pages/History'); }}>
+            <Pressable style={s.menuOption} onPress={() => { setMenuOpen(false); go('/History'); }}>
               <View style={s.menuIcon}><HistoryIcon size={18} color={C.brand} /></View><Text style={s.menuText}>History</Text><ChevronRight size={18} color={C.muted} />
             </Pressable>
             <View style={s.drawerBottom}>
@@ -87,7 +87,7 @@ export function Screen({ children, officerOnly }: { children: ReactNode; officer
   const [menuOpen, setMenuOpen] = useState(false);
   if (checking) return <View style={s.center}><Text style={s.muted}>Loading PunoWatch…</Text></View>;
   if (!user) return <Redirect href="/" />;
-  if (officerOnly && user.role !== 'officer') return <Redirect href={'/Pages/PlantingActivities' as Href} />;
+  if (officerOnly && user.role !== 'officer') return <Redirect href={'/PlantingActivities' as Href} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
@@ -96,7 +96,7 @@ export function Screen({ children, officerOnly }: { children: ReactNode; officer
           <Brand />
           <View style={s.appbarActions}>
             <Text style={s.appbarHint}>{user?.role === 'officer' ? 'Environment Officer' : 'Volunteer'}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Open menu" style={s.topMenuButton} onPress={() => setMenuOpen(true)}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Open More" style={s.topMenuButton} onPress={() => setMenuOpen(true)}>
               <Menu size={20} color={menuOpen ? C.brand : C.muted} />
             </Pressable>
           </View>

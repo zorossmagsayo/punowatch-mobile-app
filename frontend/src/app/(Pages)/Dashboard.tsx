@@ -36,9 +36,9 @@ function Content() {
     <>
       <PageHeader icon={LayoutDashboard} tone="green" title="Dashboard" subtitle={`Welcome back, ${user?.name}. Here is how your seedlings are doing.`} />
       <View style={s.wrapRow}>
-        <Btn icon={Plus} title="Log Planting" onPress={() => go('/Pages/PlantingActivities')} />
-        <Btn icon={Plus} title="Record Visit" onPress={() => go('/Pages/MonitoringVisits')} />
-        <Btn ghost icon={Trophy} title="View Rankings" onPress={() => go('/Pages/SurvivalRanking')} />
+        <Btn icon={Plus} title="Log Planting" onPress={() => go('/PlantingActivities')} />
+        <Btn icon={Plus} title="Record Visit" onPress={() => go('/MonitoringVisits')} />
+        <Btn ghost icon={Trophy} title="View Rankings" onPress={() => go('/SurvivalRanking')} />
       </View>
       <View style={s.wrapRow}>
         <Stat icon={Sprout} tone="green" label="Seedlings planted" value={data.planted} />
@@ -58,7 +58,7 @@ function Content() {
               <Text style={s.muted}>{p.last_visit_date ? `Last visited ${p.last_visit_date}` : 'Never monitored'} · Planted {p.date_planted}</Text>
             </View>
           ))}
-          <Btn ghost title="Open visits" onPress={() => go('/Pages/MonitoringVisits')} />
+          <Btn ghost title="Open visits" onPress={() => go('/MonitoringVisits')} />
         </View>
       )}
 

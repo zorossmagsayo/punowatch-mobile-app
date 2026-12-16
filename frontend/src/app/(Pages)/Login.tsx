@@ -354,7 +354,7 @@ export default function Login() {
   const shake = useState(() => new Animated.Value(0))[0];
 
   if (checking) return <View style={s.center}><Text style={s.muted}>Loading PunoWatch…</Text></View>;
-  if (user) return <Redirect href={(user.role === 'officer' ? '/Pages/Dashboard' : '/Pages/PlantingActivities') as Href} />;
+  if (user) return <Redirect href={(user.role === 'officer' ? '/Dashboard' : '/PlantingActivities') as Href} />;
 
   async function submit() {
     setError('');

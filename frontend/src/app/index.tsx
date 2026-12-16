@@ -1,1 +1,1 @@
-export { default } from './Pages/Login';
+export { default } from './(Pages)/Login';
