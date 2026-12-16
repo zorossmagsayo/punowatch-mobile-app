@@ -3,7 +3,6 @@ import {
   AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text,
   TextInput, useWindowDimensions, View,
 } from 'react-native';
-import { Href, Redirect } from 'expo-router';
 import Svg, { Circle, Defs, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 import {
   CalendarCheck, Eye, EyeOff, Leaf as LeafIcon, Lock, LogIn, MapPin, Sprout, TreeDeciduous, User,
@@ -340,7 +339,7 @@ function Backdrop({ reduced }: { reduced: boolean }) {
 /* ------------------------------------------------------------------ */
 
 export default function Login() {
-  const { user, checking, login } = useAuth();
+  const { checking, login } = useAuth();
   const reduced = useReducedMotion();
   const wide = useWindowDimensions().width > 900;
   const [name, setName] = useState('');
@@ -354,8 +353,6 @@ export default function Login() {
   const shake = useState(() => new Animated.Value(0))[0];
 
   if (checking) return <View style={s.center}><Text style={s.muted}>Loading PunoWatch…</Text></View>;
-  if (user) return <Redirect href={(user.role === 'officer' ? '/Dashboard' : '/PlantingActivities') as Href} />;
-
   async function submit() {
     setError('');
     setBusy(true);

@@ -86,8 +86,7 @@ export function Screen({ children, officerOnly }: { children: ReactNode; officer
   const { user, checking } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   if (checking) return <View style={s.center}><Text style={s.muted}>Loading PunoWatch…</Text></View>;
-  if (!user) return <Redirect href="/" />;
-  if (officerOnly && user.role !== 'officer') return <Redirect href={'/PlantingActivities' as Href} />;
+  if (officerOnly && user?.role !== 'officer') return <Redirect href={'/PlantingActivities' as Href} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
